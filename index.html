@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Wit's Thesaurus - Online Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .search-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #searchInput {
+            flex: 1;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #searchInput:focus {
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 15px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        select {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            outline: none;
+            background: white;
+        }
+
+        select:focus {
+            border-color: #667eea;
+        }
+
+        .results {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .entry-card {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .entry-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .entry-text {
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .entry-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .meta-label {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            background: #667eea;
+            color: white;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .error {
+            background: #ffe0e0;
+            color: #c00;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 1.1em;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .category-badge {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .category-badge:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .highlight {
+            background-color: yellow;
+            padding: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 The Wit's Thesaurus</h1>
+            <p class="subtitle">The Ultimate Reference Book - Online Edition</p>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalEntries">8,099</div>
+                    <div class="stat-label">Total Entries</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalCategories">888</div>
+                    <div class="stat-label">Categories</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalAuthors">2,496</div>
+                    <div class="stat-label">Authors</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalLanguages">33</div>
+                    <div class="stat-label">Languages</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="search-section">
+            <h2 style="margin-bottom: 20px; color: #333;">🔍 Search Thesaurus</h2>
+            
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search for quotes, phrases, or keywords..." />
+                <button onclick="searchEntries()">Search</button>
+            </div>
+
+            <div class="filters">
+                <select id="categoryFilter">
+                    <option value="">All Categories</option>
+                </select>
+                <select id="typeFilter">
+                    <option value="">All Types</option>
+                    <option value="Quotation">Quotations</option>
+                    <option value="Foreign Phrase">Foreign Phrases</option>
+                    <option value="Story">Stories</option>
+                    <option value="Classical">Classical Phrases</option>
+                </select>
+                <select id="languageFilter">
+                    <option value="">All Languages</option>
+                </select>
+                <button onclick="browseCategories()" style="background: #764ba2;">Browse Categories</button>
+            </div>
+        </div>
+
+        <div class="results" id="results">
+            <div class="loading">
+                👋 Welcome! Search for quotes, phrases, or browse by category.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DB_PATH = '../data/demo_thesaurus.db';
+        let allEntries = [];
+        let allCategories = [];
+
+        // Load data from JSON file
+        async function loadData() {
+            try {
+                const response = await fetch('data.json');
+                const data = await response.json();
+                allEntries = data.entries;
+                
+                // Extract unique categories
+                const catSet = new Set();
+                allEntries.forEach(e => {
+                    if (e.primary_category) catSet.add(e.primary_category);
+                });
+                allCategories = Array.from(catSet).sort();
+                
+                // Populate category dropdown
+                const catSelect = document.getElementById('categoryFilter');
+                allCategories.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat;
+                    option.textContent = cat;
+                    catSelect.appendChild(option);
+                });
+
+                // Extract unique languages
+                const langSet = new Set();
+                allEntries.forEach(e => {
+                    if (e.language) langSet.add(e.language);
+                });
+                const languages = Array.from(langSet).sort();
+                
+                const langSelect = document.getElementById('languageFilter');
+                languages.forEach(lang => {
+                    const option = document.createElement('option');
+                    option.value = lang;
+                    option.textContent = lang;
+                    langSelect.appendChild(option);
+                });
+
+                console.log('Loaded', allEntries.length, 'entries');
+                
+                // Show random samples
+                showRandomSamples();
+            } catch (error) {
+                document.getElementById('results').innerHTML = 
+                    '<div class="error">Error loading data: ' + error.message + '</div>';
+            }
+        }
+
+        function searchEntries() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            const type = document.getElementById('typeFilter').value;
+            const language = document.getElementById('languageFilter').value;
+
+            if (!query && !category && !type && !language) {
+                showRandomSamples();
+                return;
+            }
+
+            let results = allEntries;
+
+            // Filter by search query
+            if (query) {
+                results = results.filter(e => 
+                    e.entry_text.toLowerCase().includes(query) ||
+                    (e.author && e.author.toLowerCase().includes(query)) ||
+                    (e.source && e.source.toLowerCase().includes(query))
+                );
+            }
+
+            // Filter by category
+            if (category) {
+                results = results.filter(e => e.primary_category === category);
+            }
+
+            // Filter by type
+            if (type) {
+                results = results.filter(e => 
+                    e.entry_type && e.entry_type.includes(type)
+                );
+            }
+
+            // Filter by language
+            if (language) {
+                results = results.filter(e => e.language === language);
+            }
+
+            displayResults(results, query);
+        }
+
+        function displayResults(entries, searchTerm = '') {
+            const resultsDiv = document.getElementById('results');
+            
+            if (entries.length === 0) {
+                resultsDiv.innerHTML = '<div class="no-results">No entries found. Try different search terms.</div>';
+                return;
+            }
+
+            const limited = entries.slice(0, 50); // Show first 50 results
+            
+            let html = `<h2 style="margin-bottom: 20px; color: #333;">
+                📖 Found ${entries.length} entries ${entries.length > 50 ? '(showing first 50)' : ''}
+            </h2>`;
+
+            limited.forEach(entry => {
+                let entryText = entry.entry_text;
+                
+                // Highlight search term
+                if (searchTerm) {
+                    const regex = new RegExp(`(${searchTerm})`, 'gi');
+                    entryText = entryText.replace(regex, '<span class="highlight">$1</span>');
+                }
+
+                html += `
+                    <div class="entry-card">
+                        <div class="entry-text">${entryText}</div>
+                        <div class="entry-meta">
+                            ${entry.primary_category ? `<div class="meta-item"><span class="meta-label">Category:</span> ${entry.primary_category}</div>` : ''}
+                            ${entry.entry_type ? `<div class="meta-item"><span class="badge">${entry.entry_type}</span></div>` : ''}
+                            ${entry.author ? `<div class="meta-item"><span class="meta-label">Author:</span> ${entry.author}</div>` : ''}
+                            ${entry.source ? `<div class="meta-item"><span class="meta-label">Source:</span> ${entry.source}</div>` : ''}
+                            ${entry.language ? `<div class="meta-item"><span class="meta-label">Language:</span> ${entry.language}</div>` : ''}
+                            ${entry.pronunciation ? `<div class="meta-item"><span class="meta-label">Pronunciation:</span> ${entry.pronunciation}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            resultsDiv.innerHTML = html;
+        }
+
+        function showRandomSamples() {
+            // Show 20 random entries
+            const shuffled = [...allEntries].sort(() => 0.5 - Math.random());
+            const samples = shuffled.slice(0, 20);
+            
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<h2 style="margin-bottom: 20px; color: #333;">✨ Sample Entries (Random Selection)</h2>';
+            
+            displayResults(samples);
+        }
+
+        function browseCategories() {
+            const resultsDiv = document.getElementById('results');
+            
+            // Count entries per category
+            const categoryCounts = {};
+            allEntries.forEach(e => {
+                if (e.primary_category) {
+                    categoryCounts[e.primary_category] = (categoryCounts[e.primary_category] || 0) + 1;
+                }
+            });
+
+            // Sort by count
+            const sorted = Object.entries(categoryCounts).sort((a, b) => b[1] - a[1]);
+
+            let html = '<h2 style="margin-bottom: 20px; color: #333;">📑 Browse by Category</h2>';
+            html += '<div class="category-grid">';
+            
+            sorted.forEach(([cat, count]) => {
+                html += `
+                    <div class="category-badge" onclick="selectCategory('${cat}')">
+                        <strong>${cat}</strong><br>
+                        <small>${count} entries</small>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            resultsDiv.innerHTML = html;
+        }
+
+        function selectCategory(category) {
+            document.getElementById('categoryFilter').value = category;
+            document.getElementById('searchInput').value = '';
+            searchEntries();
+        }
+
+        // Handle Enter key in search
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('searchInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    searchEntries();
+                }
+            });
+
+            // Load data
+            loadData();
+        });
+    </script>
+</body>
+</html>
+
